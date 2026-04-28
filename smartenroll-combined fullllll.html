@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartEnroll — Student Scheduling Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Nunito:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --text3: #55556a;
+    --glow: rgba(108,99,255,0.15);
+    --red: #ff4757;
+    --green: #43e97b;
+    --yellow: #ffd32a;
+    --blue: #48dbfb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  /* ── LAYOUT ── */
+  #app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 30% 50%, rgba(108,99,255,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 20%, rgba(255,101,132,0.08) 0%, transparent 50%);
+  }
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    width: 420px;
+    max-width: 95vw;
+    box-shadow: 0 0 60px rgba(108,99,255,0.1), 0 40px 80px rgba(0,0,0,0.4);
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .auth-logo {
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .auth-sub { color: var(--text2); font-size: 14px; margin-bottom: 36px; }
+  .role-tabs {
+    display: flex; gap: 8px; margin-bottom: 28px;
+    background: var(--surface2); border-radius: 12px; padding: 4px;
+  }
+  .role-tab {
+    flex: 1; padding: 10px; border: none; border-radius: 9px;
+    background: transparent; color: var(--text2);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .role-tab.active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 4px 15px rgba(108,99,255,0.4);
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 24px; border: none; border-radius: 10px;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff; width: 100%; justify-content: center;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover { background: #7c74ff; transform: translateY(-1px); box-shadow: 0 6px 25px rgba(108,99,255,0.45); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface3); border-color: var(--accent); }
+  .btn-danger { background: rgba(255,71,87,0.15); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+  .btn-danger:hover { background: rgba(255,71,87,0.25); }
+  .btn-success { background: rgba(67,233,123,0.15); color: var(--green); border: 1px solid rgba(67,233,123,0.3); }
+  .btn-success:hover { background: rgba(67,233,123,0.25); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-xs { padding: 5px 10px; font-size: 12px; }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 0;
+    padding: 0 28px; height: 60px;
+    background: rgba(10,10,15,0.85);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+  }
+  .nav-logo {
+    font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-right: 32px;
+  }
+  .nav-tabs { display: flex; gap: 4px; flex: 1; }
+  .nav-tab {
+    padding: 8px 16px; border: none; border-radius: 8px;
+    background: transparent; color: var(--text2);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--surface2); color: var(--text); }
+  .nav-tab.active::after {
+    content: ''; display: block; height: 2px;
+    background: var(--accent); border-radius: 1px; margin-top: 2px;
+  }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-badge {
+    background: var(--accent); color: #fff;
+    border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600;
+  }
+  .nav-user {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main { flex: 1; padding: 28px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+  /* ── PANELS ── */
+  .panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .col-span-2 { grid-column: span 2; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0.06;
+    background: var(--accent-color, var(--accent));
+  }
+  .stat-icon {
+    font-size: 24px; margin-bottom: 12px;
+  }
+  .stat-value {
+    font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 800;
+    color: var(--accent-color, var(--accent));
+  }
+  .stat-label { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* ── COURSE CARDS ── */
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .course-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .course-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--dept-color, var(--accent));
+  }
+  .course-card:hover {
+    border-color: var(--dept-color, var(--accent));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .course-code {
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    color: var(--dept-color, var(--accent)); margin-bottom: 6px;
+  }
+  .course-name {
+    font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700;
+    margin-bottom: 8px; line-height: 1.3;
+  }
+  .course-instructor { font-size: 13px; color: var(--text2); margin-bottom: 12px; }
+  .course-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag {
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; font-family: 'Space Mono', monospace;
+  }
+  .tag-dept { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .tag-credits { background: rgba(67,233,123,0.12); color: var(--green); }
+  .tag-seats { background: rgba(255,211,42,0.12); color: var(--yellow); }
+  .tag-seats.full { background: rgba(255,71,87,0.12); color: var(--red); }
+  .tag-time { background: rgba(72,219,251,0.12); color: var(--blue); }
+  .course-schedule { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+  .course-actions { display: flex; gap: 8px; }
+  .enrolled-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(67,233,123,0.12); color: var(--green);
+    border: 1px solid rgba(67,233,123,0.2); border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; font-weight: 500;
+  }
+  .conflict-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,71,87,0.12); color: var(--red);
+    border: 1px solid rgba(255,71,87,0.2); border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ── SCHEDULE TABLE ── */
+  .schedule-wrap { overflow-x: auto; }
+  .schedule-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  .schedule-table th {
+    background: var(--surface2); padding: 12px 16px;
+    font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px; color: var(--text2);
+    border-bottom: 2px solid var(--border); text-align: center;
+  }
+  .schedule-table td {
+    padding: 8px; border: 1px solid var(--border); vertical-align: top;
+    height: 70px; width: calc(100% / 6);
+  }
+  .schedule-table td.time-col {
+    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text3);
+    background: var(--surface2); text-align: right; padding-right: 12px;
+    width: 80px; white-space: nowrap;
+  }
+  .sched-block {
+    border-radius: 8px; padding: 6px 8px;
+    font-size: 11px; font-weight: 500; height: 100%;
+    border-left: 3px solid;
+    display: flex; flex-direction: column; justify-content: center;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .sched-block .sched-code { font-family: 'Space Mono', monospace; font-size: 10px; }
+  .sched-block .sched-name { font-size: 11px; font-weight: 600; line-height: 1.2; }
+  .sched-block .sched-room { font-size: 10px; opacity: 0.7; }
+
+  /* ── SEARCH & FILTER ── */
+  .search-bar {
+    display: flex; gap: 12px; align-items: center; margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .search-input-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-input-wrap input {
+    width: 100%; padding: 11px 16px 11px 42px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 14px;
+    transition: border-color 0.2s; outline: none;
+  }
+  .search-input-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.1); }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 16px;
+  }
+  .filter-select {
+    padding: 11px 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 14px; outline: none; cursor: pointer;
+  }
+  .filter-select:focus { border-color: var(--accent); }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    text-align: left; padding: 12px 16px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text3);
+    border-bottom: 2px solid var(--border);
+    background: var(--surface2);
+  }
+  .data-table td {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    font-size: 14px; vertical-align: middle;
+  }
+  .data-table tr:hover td { background: rgba(108,99,255,0.04); }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* ── STATUS PILLS ── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill-green { background: rgba(67,233,123,0.12); color: var(--green); }
+  .pill-red { background: rgba(255,71,87,0.12); color: var(--red); }
+  .pill-yellow { background: rgba(255,211,42,0.12); color: var(--yellow); }
+  .pill-blue { background: rgba(72,219,251,0.12); color: var(--blue); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px;
+    width: 560px; max-width: 100%;
+    max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    animation: slideUp 0.3s ease;
+  }
+  .modal-title {
+    font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .modal-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 28px; }
+
+  /* ── TOAST ── */
+  #toast-container {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    padding: 14px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    animation: toastIn 0.3s ease;
+    max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .toast-success { background: #1a2e22; border: 1px solid rgba(67,233,123,0.3); color: var(--green); }
+  .toast-error { background: #2e1a1a; border: 1px solid rgba(255,71,87,0.3); color: var(--red); }
+  .toast-info { background: #1a1a2e; border: 1px solid rgba(108,99,255,0.3); color: var(--accent); }
+  .toast-warning { background: #2e2a1a; border: 1px solid rgba(255,211,42,0.3); color: var(--yellow); }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 14px 18px; border-radius: 10px;
+    font-size: 14px; display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .alert-warning { background: rgba(255,211,42,0.08); border: 1px solid rgba(255,211,42,0.2); color: var(--yellow); }
+  .alert-error { background: rgba(255,71,87,0.08); border: 1px solid rgba(255,71,87,0.2); color: var(--red); }
+  .alert-info { background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); color: var(--accent); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    height: 6px; background: var(--surface3);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800;
+  }
+  .section-sub { font-size: 14px; color: var(--text2); margin-top: 3px; }
+
+  /* ── MISC ── */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .gap-16 { gap: 16px; }
+  .gap-20 { gap: 20px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-24 { margin-bottom: 24px; }
+  .text-sm { font-size: 13px; }
+  .text-xs { font-size: 12px; }
+  .text-muted { color: var(--text2); }
+  .text-accent { color: var(--accent); }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .font-mono { font-family: 'Space Mono', monospace; }
+  .font-syne { font-family: 'Poppins', sans-serif; font-weight: 700; }
+  .hidden { display: none !important; }
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text2);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+
+  /* ── CONFLICT HIGHLIGHT ── */
+  .conflict-card { border-color: rgba(255,71,87,0.4) !important; box-shadow: 0 0 20px rgba(255,71,87,0.1) !important; }
+
+  /* ── CREDITS SUMMARY ── */
+  .credits-bar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--surface2); border-radius: 12px; padding: 16px 20px;
+    border: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .credits-item { display: flex; flex-direction: column; gap: 2px; }
+  .credits-val { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; }
+  .credits-lbl { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .credits-div { width: 1px; height: 40px; background: var(--border); }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .topnav { padding: 0 16px; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 8px 10px; font-size: 12px; }
+    .main { padding: 16px; }
+    .course-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">⬡ SmartEnroll</div>
+      <div class="auth-sub">Student Course Selection & Scheduling Platform</div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('student')">🎓 Student</button>
+        <button class="role-tab" onclick="setRole('admin')">⚙️ Admin</button>
+      </div>
+      <div class="form-group">
+        <label>Username / Student ID</label>
+        <input type="text" id="auth-username" placeholder="e.g. student001 or admin" value="student001">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="auth-password" placeholder="••••••••" value="password">
+      </div>
+      <!-- NUMBER CAPTCHA -->
+<div class="form-group">
+  <label>Enter Captcha</label>
+
+  <div style="display:flex; gap:8px; align-items:center;">
+
+<div id="captcha-display"
+style="
+  flex:1;
+  font-weight:bold;
+  font-size:18px;
+  letter-spacing:5px;
+  background:var(--surface2);
+  padding:10px;
+  text-align:center;
+  border-radius:10px;">
+</div>
+
+<button type="button"
+onclick="generateCaptcha()"
+style="
+  padding:10px 14px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:var(--surface2);
+  color:var(--text);
+  font-size:18px;">
+
+↻
+
+</button>
+
+</div>
+
+  <input
+    type="text"
+    id="captcha-input"
+    placeholder="Enter numbers shown">
+</div>
+
+<button class="btn btn-primary" onclick="login()">
+  Sign In →
+</button>
+      <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3)">
+        Demo: student001/password or admin/password
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden" style="display:flex;flex-direction:column;min-height:100vh;">
+    <!-- TOPNAV -->
+    <nav class="topnav">
+      <div class="nav-logo">⬡ SmartEnroll</div>
+      <div class="nav-tabs" id="nav-tabs"></div>
+      <div class="nav-right">
+        <span id="nav-credit-badge" class="nav-badge" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border)"></span>
+        <div class="nav-user" onclick="logout()">
+          <div class="avatar" id="nav-avatar" style="background:var(--accent)"></div>
+          <span id="nav-username" style="font-size:14px;"></span>
+          <span style="color:var(--text3);font-size:12px;">↩</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <!-- STUDENT PANELS -->
+      <div id="panel-dashboard" class="panel active"></div>
+      <div id="panel-courses" class="panel"></div>
+      <div id="panel-schedule" class="panel"></div>
+      <div id="panel-enrollments" class="panel"></div>
+      <!-- ADMIN PANELS -->
+      <div id="panel-admin-dashboard" class="panel"></div>
+      <div id="panel-admin-courses" class="panel"></div>
+      <div id="panel-admin-registrations" class="panel"></div>
+      <div id="panel-admin-conflicts" class="panel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modal-container"></div>
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════════════════
+const DEPT_COLORS = {
+  'CS':  '#6c63ff',
+  'MATH':'#43e97b',
+  'PHY': '#48dbfb',
+  'ENG': '#f7971e',
+  'BIO': '#ff6584',
+  'CHEM':'#ffd32a',
+  'ECO': '#a29bfe',
+  'HIS': '#fd79a8',
+};
+
+const DB = {
+  users: [
+    { id:'student001', name:'Swami', role:'student', email:'swami@uni.edu', year:3, major:'CS' },
+    { id:'student002', name:'Priya Mehta', role:'student', email:'priya@uni.edu', year:2, major:'MATH' },
+    { id:'student003', name:'Sam Williams', role:'student', email:'sam@uni.edu', year:4, major:'PHY' },
+    { id:'admin', name:'Admin', role:'admin', email:'admin@uni.edu' },
+  ],
+  courses: [
+    { id:'CS101', code:'CS101', name:'Intro to Programming', dept:'CS', credits:3, instructor:'Dr. Smith', capacity:40, days:['Mon','Wed'], time:'09:00', endTime:'10:30', room:'Tech-101', desc:'Fundamentals of programming using Python.' },
+    { id:'CS201', code:'CS201', name:'Data Structures', dept:'CS', credits:4, instructor:'Dr. Lee', capacity:35, days:['Tue','Thu'], time:'10:00', endTime:'11:30', room:'Tech-203', desc:'Arrays, linked lists, trees, and graphs.' },
+    { id:'CS301', code:'CS301', name:'Algorithms', dept:'CS', credits:4, instructor:'Dr. Patel', capacity:30, days:['Mon','Wed'], time:'14:00', endTime:'15:30', room:'Tech-305', desc:'Design and analysis of algorithms.' },
+    { id:'CS401', code:'CS401', name:'Machine Learning', dept:'CS', credits:3, instructor:'Dr. Chen', capacity:25, days:['Fri'], time:'13:00', endTime:'16:00', room:'Lab-A1', desc:'Supervised and unsupervised learning.' },
+    { id:'MATH201', code:'MATH201', name:'Linear Algebra', dept:'MATH', credits:3, instructor:'Prof. Garcia', capacity:45, days:['Mon','Wed','Fri'], time:'08:00', endTime:'09:00', room:'Math-101', desc:'Vectors, matrices, and linear transformations.' },
+    { id:'MATH301', code:'MATH301', name:'Calculus III', dept:'MATH', credits:4, instructor:'Prof. Brown', capacity:40, days:['Tue','Thu'], time:'13:00', endTime:'14:30', room:'Math-205', desc:'Multivariable calculus and integration.' },
+    { id:'PHY201', code:'PHY201', name:'Classical Mechanics', dept:'PHY', credits:4, instructor:'Dr. Nguyen', capacity:35, days:['Mon','Wed'], time:'10:00', endTime:'11:30', room:'Sci-401', desc:'Newton\'s laws and energy conservation.' },
+    { id:'PHY301', code:'PHY301', name:'Quantum Physics', dept:'PHY', credits:3, instructor:'Dr. Kumar', capacity:25, days:['Tue','Thu'], time:'15:00', endTime:'16:30', room:'Sci-501', desc:'Wave-particle duality and quantum states.' },
+    { id:'ENG101', code:'ENG101', name:'Technical Writing', dept:'ENG', credits:2, instructor:'Prof. Davis', capacity:30, days:['Wed'], time:'11:00', endTime:'13:00', room:'Lib-102', desc:'Writing for engineering and science.' },
+    { id:'BIO201', code:'BIO201', name:'Cell Biology', dept:'BIO', credits:3, instructor:'Dr. Wilson', capacity:45, days:['Mon','Wed','Fri'], time:'11:00', endTime:'12:00', room:'Bio-201', desc:'Structure and function of cells.' },
+    { id:'CHEM101', code:'CHEM101', name:'General Chemistry', dept:'CHEM', credits:4, instructor:'Dr. Martinez', capacity:50, days:['Tue','Thu'], time:'09:00', endTime:'10:30', room:'Chem-101', desc:'Atomic theory and chemical bonding.' },
+    { id:'ECO201', code:'ECO201', name:'Microeconomics', dept:'ECO', credits:3, instructor:'Prof. Adams', capacity:60, days:['Mon','Wed'], time:'13:00', endTime:'14:30', room:'Soc-301', desc:'Supply, demand, and market structures.' },
+    { id:'CS350', code:'CS350', name:'Computer Networks', dept:'CS', credits:3, instructor:'Dr. Park', capacity:28, days:['Tue','Thu'], time:'10:00', endTime:'11:30', room:'Net-Lab', desc:'Protocols, TCP/IP, and network architecture.' },
+    { id:'HIS101', code:'HIS101', name:'World History', dept:'HIS', credits:2, instructor:'Prof. Thompson', capacity:80, days:['Mon','Wed','Fri'], time:'14:00', endTime:'15:00', room:'Hall-A', desc:'Overview of major world civilizations.' },
+  ],
+  enrollments: [
+    { id:'enr1', studentId:'student001', courseId:'CS101', status:'active', enrolledAt:'2025-01-10' },
+    { id:'enr2', studentId:'student001', courseId:'MATH201', status:'active', enrolledAt:'2025-01-10' },
+    { id:'enr3', studentId:'student001', courseId:'CS301', status:'active', enrolledAt:'2025-01-11' },
+    { id:'enr4', studentId:'student002', courseId:'CS101', status:'active', enrolledAt:'2025-01-10' },
+    { id:'enr5', studentId:'student002', courseId:'MATH301', status:'active', enrolledAt:'2025-01-11' },
+    { id:'enr6', studentId:'student003', courseId:'PHY201', status:'active', enrolledAt:'2025-01-10' },
+    { id:'enr7', studentId:'student003', courseId:'PHY301', status:'active', enrolledAt:'2025-01-12' },
+  ],
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  currentUser: null,
+  activePanel: '',
+  searchQuery: '',
+  filterDept: 'ALL',
+  filterDay: 'ALL',
+};
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function getCourse(id) { return DB.courses.find(c => c.id === id); }
+function getUser(id) { return DB.users.find(u => u.id === id); }
+function getEnrollments(studentId) { return DB.enrollments.filter(e => e.studentId === studentId && e.status === 'active'); }
+function getEnrolledCourses(studentId) { return getEnrollments(studentId).map(e => getCourse(e.courseId)).filter(Boolean); }
+function getCourseEnrollCount(courseId) { return DB.enrollments.filter(e => e.courseId === courseId && e.status === 'active').length; }
+function isEnrolled(studentId, courseId) { return DB.enrollments.some(e => e.studentId === studentId && e.courseId === courseId && e.status === 'active'); }
+function getTotalCredits(studentId) { return getEnrolledCourses(studentId).reduce((s, c) => s + c.credits, 0); }
+function genId() { return 'id' + Math.random().toString(36).substr(2, 9); }
+
+function timesToMinutes(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function hasConflict(c1, c2) {
+  const sharedDays = c1.days.filter(d => c2.days.includes(d));
+  if (!sharedDays.length) return false;
+  const s1 = timesToMinutes(c1.time), e1 = timesToMinutes(c1.endTime);
+  const s2 = timesToMinutes(c2.time), e2 = timesToMinutes(c2.endTime);
+  return s1 < e2 && s2 < e1;
+}
+
+function getConflictsForStudent(studentId) {
+  const enrolled = getEnrolledCourses(studentId);
+  const conflicts = [];
+  for (let i = 0; i < enrolled.length; i++) {
+    for (let j = i + 1; j < enrolled.length; j++) {
+      if (hasConflict(enrolled[i], enrolled[j])) {
+        conflicts.push({ c1: enrolled[i], c2: enrolled[j] });
+      }
+    }
+  }
+  return conflicts;
+}
+
+function wouldConflict(studentId, newCourseId) {
+  const enrolled = getEnrolledCourses(studentId);
+  const newCourse = getCourse(newCourseId);
+  return enrolled.filter(c => hasConflict(c, newCourse));
+}
+
+function deptColor(dept) { return DEPT_COLORS[dept] || '#6c63ff'; }
+
+function formatTime(t) {
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return `${h % 12 || 12}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function toast(msg, type='info', icon='') {
+  const icons = { success:'✓', error:'✕', warning:'⚠', info:'ℹ' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${icon || icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════
+function showModal(html) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'active-modal';
+  overlay.innerHTML = `<div class="modal">${html}</div>`;
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  document.getElementById('modal-container').appendChild(overlay);
+}
+function closeModal() {
+  const m = document.getElementById('active-modal');
+  if (m) m.remove();
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════
+let selectedRole = 'student';
+function setRole(r) {
+  selectedRole = r;
+  document.querySelectorAll('.role-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && r==='student') || (i===1 && r==='admin')));
+  document.getElementById('auth-username').value = r === 'admin' ? 'admin' : 'student001';
+}
+
+function login() {
+  const u = document.getElementById('auth-username').value.trim();
+  const p = document.getElementById('auth-password').value;
+  // CAPTCHA CHECK
+const enteredCaptcha =
+  document.getElementById('captcha-input').value;
+
+if (enteredCaptcha !== generatedCaptcha) {
+
+  toast('Invalid Captcha', 'error');
+
+  generateCaptcha();
+
+  return;
+
+}
+  const user = DB.users.find(x => x.id === u);
+  if (!user || p !== 'password') { toast('Invalid credentials', 'error'); return; }
+  if (selectedRole !== user.role) { toast(`This account is a ${user.role}, not a ${selectedRole}`, 'error'); return; }
+  state.currentUser = user;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('main-app').style.display = 'flex';
+  setupNav();
+  renderActivePanel();
+  toast(`Welcome back, ${user.name.split(' ')[0]}! 👋`, 'success');
+}
+
+function logout() {
+  state.currentUser = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('main-app').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+const STUDENT_TABS = [
+  { id:'dashboard', label:'Dashboard', icon:'⊞' },
+  { id:'courses', label:'Browse Courses', icon:'⊡' },
+  { id:'schedule', label:'My Schedule', icon:'◈' },
+  { id:'enrollments', label:'Registrations', icon:'◉' },
+];
+const ADMIN_TABS = [
+  { id:'admin-dashboard', label:'Dashboard', icon:'⊞' },
+  { id:'admin-courses', label:'Manage Courses', icon:'⊡' },
+  { id:'admin-registrations', label:'Registrations', icon:'◉' },
+  { id:'admin-conflicts', label:'Conflicts', icon:'⚡' },
+];
+
+function setupNav() {
+  const u = state.currentUser;
+  document.getElementById('nav-username').textContent = u.name.split(' ')[0];
+  document.getElementById('nav-avatar').textContent = u.name[0];
+  document.getElementById('nav-avatar').style.background = u.role === 'admin' ? '#ff6584' : '#6c63ff';
+
+  const tabs = u.role === 'admin' ? ADMIN_TABS : STUDENT_TABS;
+  const navEl = document.getElementById('nav-tabs');
+  navEl.innerHTML = tabs.map(t => `
+    <button class="nav-tab${state.activePanel === t.id || (!state.activePanel && t.id === tabs[0].id) ? ' active' : ''}"
+      onclick="switchPanel('${t.id}')">${t.icon} ${t.label}</button>
+  `).join('');
+
+  if (!state.activePanel) state.activePanel = tabs[0].id;
+  updateCreditBadge();
+}
+
+function updateCreditBadge() {
+  const badge = document.getElementById('nav-credit-badge');
+  if (state.currentUser?.role === 'student') {
+    const credits = getTotalCredits(state.currentUser.id);
+    badge.textContent = `${credits} credits`;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function switchPanel(id) {
+  state.activePanel = id;
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    const tabs = state.currentUser.role === 'admin' ? ADMIN_TABS : STUDENT_TABS;
+    t.classList.toggle('active', tabs[i]?.id === id);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById(`panel-${id}`);
+  if (panel) { panel.classList.add('active'); renderPanel(id); }
+}
+
+function renderActivePanel() {
+  const tabs = state.currentUser.role === 'admin' ? ADMIN_TABS : STUDENT_TABS;
+  state.activePanel = tabs[0].id;
+  renderPanel(state.activePanel);
+  document.getElementById(`panel-${state.activePanel}`).classList.add('active');
+}
+
+function renderPanel(id) {
+  const renders = {
+    'dashboard': renderStudentDashboard,
+    'courses': renderCourses,
+    'schedule': renderSchedule,
+    'enrollments': renderEnrollments,
+    'admin-dashboard': renderAdminDashboard,
+    'admin-courses': renderAdminCourses,
+    'admin-registrations': renderAdminRegistrations,
+    'admin-conflicts': renderAdminConflicts,
+  };
+  if (renders[id]) renders[id]();
+}
+
+// ═══════════════════════════════════════════════════════
+// STUDENT: DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderStudentDashboard() {
+  const u = state.currentUser;
+  const enrolled = getEnrolledCourses(u.id);
+  const credits = getTotalCredits(u.id);
+  const conflicts = getConflictsForStudent(u.id);
+
+  const el = document.getElementById('panel-dashboard');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">Welcome back, ${u.name.split(' ')[0]} 👋</div>
+        <div class="section-sub">${u.major ? u.major + ' · ' : ''}Year ${u.year} · ${u.email}</div>
+      </div>
+    </div>
+
+    ${conflicts.length ? `<div class="alert alert-warning">⚠ You have ${conflicts.length} scheduling conflict${conflicts.length>1?'s':''}! Go to Registrations to resolve.</div>` : ''}
+
+    <div class="grid-4 mb-24">
+      <div class="stat-card" style="--accent-color:${deptColor('CS')}">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" style="color:var(--accent)">${enrolled.length}</div>
+        <div class="stat-label">Enrolled Courses</div>
+      </div>
+      <div class="stat-card" style="--accent-color:${deptColor('MATH')}">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value" style="color:var(--green)">${credits}</div>
+        <div class="stat-label">Total Credits</div>
+      </div>
+      <div class="stat-card" style="--accent-color:${deptColor('PHY')}">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value" style="color:var(--blue)">${DB.courses.length}</div>
+        <div class="stat-label">Available Courses</div>
+      </div>
+      <div class="stat-card" style="--accent-color:${deptColor('BIO')}">
+        <div class="stat-icon">${conflicts.length ? '⚡' : '✓'}</div>
+        <div class="stat-value" style="color:${conflicts.length ? 'var(--red)' : 'var(--green)'}">${conflicts.length}</div>
+        <div class="stat-label">Conflicts</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Enrolled Courses</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchPanel('courses')">Browse More</button>
+        </div>
+        ${enrolled.length === 0 ? `<div class="empty-state"><div class="empty-icon">📭</div><div>No enrollments yet. <a onclick="switchPanel('courses')" style="color:var(--accent);cursor:pointer">Browse courses</a></div></div>` :
+          enrolled.map(c => `
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="width:44px;height:44px;border-radius:10px;background:${deptColor(c.dept)}22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📖</div>
+            <div style="flex:1;min-width:0;">
+              <div class="font-syne" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div class="text-xs text-muted">${c.code} · ${c.days.join(', ')} ${formatTime(c.time)}</div>
+            </div>
+            <div class="tag tag-credits">${c.credits} cr</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Weekly Schedule Preview</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchPanel('schedule')">Full View</button>
+        </div>
+        ${enrolled.length === 0 ? `<div class="empty-state" style="padding:40px 0"><div>No courses scheduled yet</div></div>` :
+          renderMiniSchedule(enrolled)}
+      </div>
+    </div>
+  `;
+}
+
+function renderMiniSchedule(courses) {
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const times = Array.from({length:10}, (_,i) => `${(i+8).toString().padStart(2,'0')}:00`);
+  return `<div class="schedule-wrap"><table class="schedule-table">
+    <thead><tr><th style="width:60px">Time</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead>
+    <tbody>${times.map(t => `
+      <tr>
+        <td class="time-col">${formatTime(t)}</td>
+        ${days.map(d => {
+          const c = courses.find(course => course.days.includes(d) && timesToMinutes(course.time) <= timesToMinutes(t) && timesToMinutes(course.endTime) > timesToMinutes(t));
+          if (!c) return '<td></td>';
+          const col = deptColor(c.dept);
+          return `<td><div class="sched-block" style="background:${col}18;border-color:${col};color:${col}">
+            <div class="sched-code">${c.code}</div>
+          </div></td>`;
+        }).join('')}
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// STUDENT: BROWSE COURSES
+// ═══════════════════════════════════════════════════════
+function renderCourses() {
+  const el = document.getElementById('panel-courses');
+  const u = state.currentUser;
+  const depts = ['ALL', ...new Set(DB.courses.map(c => c.dept))];
+  const days = ['ALL','Mon','Tue','Wed','Thu','Fri'];
+
+  let filtered = DB.courses.filter(c => {
+    const q = state.searchQuery.toLowerCase();
+    const matchQ = !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.instructor.toLowerCase().includes(q);
+    const matchD = state.filterDept === 'ALL' || c.dept === state.filterDept;
+    const matchDay = state.filterDay === 'ALL' || c.days.includes(state.filterDay);
+    return matchQ && matchD && matchDay;
+  });
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">Browse Courses</div>
+        <div class="section-sub">${DB.courses.length} courses available this semester</div>
+      </div>
+    </div>
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input placeholder="Search courses, instructors..." value="${state.searchQuery}"
+          oninput="state.searchQuery=this.value;renderCourses()">
+      </div>
+      <select class="filter-select" onchange="state.filterDept=this.value;renderCourses()">
+        ${depts.map(d=>`<option value="${d}"${state.filterDept===d?' selected':''}>${d==='ALL'?'All Depts':d}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="state.filterDay=this.value;renderCourses()">
+        ${days.map(d=>`<option value="${d}"${state.filterDay===d?' selected':''}>${d==='ALL'?'All Days':d}</option>`).join('')}
+      </select>
+    </div>
+    <div class="course-grid">
+      ${filtered.length === 0 ? `<div class="empty-state col-span-3"><div class="empty-icon">🔍</div><div class="empty-title">No courses found</div><div>Try adjusting your filters</div></div>` :
+        filtered.map(c => renderCourseCard(c, u)).join('')}
+    </div>
+  `;
+}
+
+function renderCourseCard(c, u) {
+  const col = deptColor(c.dept);
+  const enrolled = isEnrolled(u.id, c.id);
+  const count = getCourseEnrollCount(c.id);
+  const seatsLeft = c.capacity - count;
+  const full = seatsLeft <= 0;
+  const conflicts = !enrolled ? wouldConflict(u.id, c.id) : [];
+
+  return `<div class="course-card" style="--dept-color:${col}">
+    <div class="course-code">${c.code}</div>
+    <div class="course-name">${c.name}</div>
+    <div class="course-instructor">👤 ${c.instructor}</div>
+    <div class="course-tags">
+      <span class="tag tag-dept" style="background:${col}18;color:${col}">${c.dept}</span>
+      <span class="tag tag-credits">${c.credits} credits</span>
+      <span class="tag tag-time">⏰ ${formatTime(c.time)}-${formatTime(c.endTime)}</span>
+      <span class="tag tag-seats${full?' full':''}">${full?'Full':seatsLeft+' seats'}</span>
+    </div>
+    <div class="course-schedule">📅 ${c.days.join(', ')} · 📍 ${c.room}</div>
+    <div class="progress-bar mb-16">
+      <div class="progress-fill" style="width:${Math.min(100,(count/c.capacity)*100)}%;background:${full?'var(--red)':col}"></div>
+    </div>
+    <div class="course-actions">
+      ${enrolled ? `<span class="enrolled-badge">✓ Enrolled</span><button class="btn btn-danger btn-sm" onclick="dropCourse('${c.id}')">Drop</button>` :
+        full ? `<span class="tag" style="background:rgba(255,71,87,0.1);color:var(--red)">Course Full</span>` :
+        conflicts.length ? `<button class="btn btn-danger btn-sm" onclick="enrollCourse('${c.id}')">⚠ Enroll (Conflict)</button>` :
+        `<button class="btn btn-success btn-sm" onclick="enrollCourse('${c.id}')">+ Enroll</button>`}
+      <button class="btn btn-ghost btn-sm" onclick="showCourseDetail('${c.id}')">Details</button>
+    </div>
+  </div>`;
+}
+
+function showCourseDetail(courseId) {
+  const c = getCourse(courseId);
+  const u = state.currentUser;
+  const col = deptColor(c.dept);
+  const count = getCourseEnrollCount(c.id);
+  const seatsLeft = c.capacity - count;
+  const enrolled = isEnrolled(u.id, c.id);
+  const conflicts = !enrolled ? wouldConflict(u.id, c.id) : [];
+
+  showModal(`
+    <div style="color:${col};font-family:'Space Mono',monospace;font-size:12px;margin-bottom:8px">${c.code} · ${c.dept}</div>
+    <div class="modal-title">${c.name}</div>
+    <div class="modal-sub">${c.desc}</div>
+    ${conflicts.length ? `<div class="alert alert-warning">⚠ Conflicts with: ${conflicts.map(x=>x.name).join(', ')}</div>` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="card" style="padding:16px">
+        <div class="text-xs text-muted mb-8">INSTRUCTOR</div>
+        <div style="font-weight:600">${c.instructor}</div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="text-xs text-muted mb-8">CREDITS</div>
+        <div style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:800;color:var(--green)">${c.credits}</div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="text-xs text-muted mb-8">SCHEDULE</div>
+        <div style="font-size:13px">${c.days.join(', ')}<br>${formatTime(c.time)} – ${formatTime(c.endTime)}</div>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="text-xs text-muted mb-8">CAPACITY</div>
+        <div style="font-size:13px">${count}/${c.capacity} enrolled</div>
+        <div class="progress-bar" style="margin-top:8px">
+          <div class="progress-fill" style="width:${(count/c.capacity)*100}%;background:${seatsLeft<=0?'var(--red)':col}"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:20px">
+      <div class="text-xs text-muted mb-8">ROOM</div>
+      <div>📍 ${c.room}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      ${enrolled ? `<button class="btn btn-danger" onclick="dropCourse('${c.id}');closeModal()">Drop Course</button>` :
+        seatsLeft <= 0 ? `<button class="btn btn-ghost" disabled>Course Full</button>` :
+        `<button class="btn btn-success" onclick="enrollCourse('${c.id}');closeModal()">${conflicts.length?'⚠ Enroll Anyway':'+ Enroll'}</button>`}
+    </div>
+  `);
+}
+
+// ═══════════════════════════════════════════════════════
+// ENROLLMENT ACTIONS
+// ═══════════════════════════════════════════════════════
+function enrollCourse(courseId) {
+  const u = state.currentUser;
+  const c = getCourse(courseId);
+  if (isEnrolled(u.id, courseId)) { toast('Already enrolled', 'warning'); return; }
+  if (getCourseEnrollCount(courseId) >= c.capacity) { toast('Course is full', 'error'); return; }
+
+  const conflicts = wouldConflict(u.id, courseId);
+  if (conflicts.length) {
+    const names = conflicts.map(x=>x.name).join(' & ');
+    showModal(`
+      <div class="modal-title" style="color:var(--yellow)">⚠ Schedule Conflict</div>
+      <div class="modal-sub">Enrolling in this course will create a conflict.</div>
+      <div class="alert alert-warning">${c.name} overlaps with: <strong>${names}</strong></div>
+      <div style="font-size:14px;color:var(--text2)">You can still enroll, but you'll need to resolve this conflict later.</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmEnroll('${courseId}');closeModal()">Enroll Anyway</button>
+      </div>
+    `);
+    return;
+  }
+
+  confirmEnroll(courseId);
+}
+
+function confirmEnroll(courseId) {
+  const u = state.currentUser;
+  const c = getCourse(courseId);
+  DB.enrollments.push({ id: genId(), studentId: u.id, courseId, status:'active', enrolledAt: new Date().toISOString().split('T')[0] });
+  toast(`Enrolled in ${c.name}!`, 'success');
+  updateCreditBadge();
+  renderPanel(state.activePanel);
+}
+
+function dropCourse(courseId) {
+  const u = state.currentUser;
+  const c = getCourse(courseId);
+  const idx = DB.enrollments.findIndex(e => e.studentId === u.id && e.courseId === courseId && e.status === 'active');
+  if (idx === -1) return;
+
+  showModal(`
+    <div class="modal-title">Drop Course?</div>
+    <div class="modal-sub">Are you sure you want to drop <strong>${c.name}</strong>?</div>
+    <div class="alert alert-error">You will lose ${c.credits} credit${c.credits>1?'s':''}. This cannot be undone without re-enrolling.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDrop('${courseId}');closeModal()">Drop Course</button>
+    </div>
+  `);
+}
+
+function confirmDrop(courseId) {
+  const u = state.currentUser;
+  const c = getCourse(courseId);
+  const idx = DB.enrollments.findIndex(e => e.studentId === u.id && e.courseId === courseId && e.status === 'active');
+  if (idx !== -1) DB.enrollments.splice(idx, 1);
+  toast(`Dropped ${c.name}`, 'info');
+  updateCreditBadge();
+  renderPanel(state.activePanel);
+}
+
+// ═══════════════════════════════════════════════════════
+// STUDENT: SCHEDULE
+// ═══════════════════════════════════════════════════════
+function renderSchedule() {
+  const u = state.currentUser;
+  const enrolled = getEnrolledCourses(u.id);
+  const credits = getTotalCredits(u.id);
+  const conflicts = getConflictsForStudent(u.id);
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const hours = Array.from({length:13}, (_,i) => i + 7); // 7am to 7pm
+
+  const el = document.getElementById('panel-schedule');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">My Schedule</div>
+        <div class="section-sub">Weekly view · Spring Semester</div>
+      </div>
+    </div>
+
+    <div class="credits-bar mb-24">
+      <div class="credits-item">
+        <div class="credits-val" style="color:var(--accent)">${enrolled.length}</div>
+        <div class="credits-lbl">Courses</div>
+      </div>
+      <div class="credits-div"></div>
+      <div class="credits-item">
+        <div class="credits-val" style="color:var(--green)">${credits}</div>
+        <div class="credits-lbl">Credits</div>
+      </div>
+      <div class="credits-div"></div>
+      <div class="credits-item">
+        <div class="credits-val" style="color:${conflicts.length?'var(--red)':'var(--green)'}">${conflicts.length}</div>
+        <div class="credits-lbl">Conflicts</div>
+      </div>
+      <div class="credits-div"></div>
+      <div class="credits-item">
+        <div class="credits-val" style="color:var(--yellow)">${18-credits}</div>
+        <div class="credits-lbl">Credits Remaining</div>
+      </div>
+    </div>
+
+    ${conflicts.length ? `<div class="alert alert-error mb-20">⚡ ${conflicts.map(cf=>`<strong>${cf.c1.code}</strong> conflicts with <strong>${cf.c2.code}</strong>`).join(' · ')}</div>` : ''}
+
+    <div class="card mb-20">
+      <div class="card-header">
+        <div class="card-title">Weekly Timetable</div>
+        <div class="text-sm text-muted">${enrolled.length} courses plotted</div>
+      </div>
+      ${enrolled.length === 0 ? `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No courses scheduled</div><div>Browse and enroll in courses to see your schedule</div></div>` :
+      `<div class="schedule-wrap">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th style="width:70px">Time</th>
+              ${days.map(d=>`<th>${d}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${hours.map(h => {
+              const t = `${h.toString().padStart(2,'0')}:00`;
+              return `<tr>
+                <td class="time-col">${formatTime(t)}</td>
+                ${days.map(d => {
+                  const cs = enrolled.filter(c => c.days.includes(d) && timesToMinutes(c.time) <= h*60 && timesToMinutes(c.endTime) > h*60);
+                  if (!cs.length) return '<td></td>';
+                  return `<td>${cs.map(c => {
+                    const col = deptColor(c.dept);
+                    const isConflict = conflicts.some(cf => cf.c1.id === c.id || cf.c2.id === c.id);
+                    return `<div class="sched-block" style="background:${col}18;border-color:${isConflict?'var(--red)':col};color:${col}">
+                      <div class="sched-code">${c.code}</div>
+                      <div class="sched-name">${c.name}</div>
+                      <div class="sched-room">📍 ${c.room}</div>
+                    </div>`;
+                  }).join('')}</td>`;
+                }).join('')}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Course List</div></div>
+      ${enrolled.length === 0 ? `<div class="empty-state" style="padding:30px"><div>No enrolled courses</div></div>` :
+      `<table class="data-table">
+        <thead><tr><th>Code</th><th>Course Name</th><th>Instructor</th><th>Schedule</th><th>Credits</th><th>Room</th><th></th></tr></thead>
+        <tbody>
+          ${enrolled.map(c => {
+            const col = deptColor(c.dept);
+            const hasConf = conflicts.some(cf => cf.c1.id === c.id || cf.c2.id === c.id);
+            return `<tr>
+              <td><span class="font-mono text-sm" style="color:${col}">${c.code}</span></td>
+              <td><span class="font-syne">${c.name}</span>${hasConf?`<span class="conflict-badge" style="margin-left:8px;font-size:11px">⚡ conflict</span>`:''}</td>
+              <td class="text-muted">${c.instructor}</td>
+              <td class="text-sm">${c.days.join(', ')} · ${formatTime(c.time)}</td>
+              <td><span class="tag tag-credits">${c.credits}</span></td>
+              <td class="text-sm text-muted">${c.room}</td>
+              <td><button class="btn btn-danger btn-xs" onclick="dropCourse('${c.id}')">Drop</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+// STUDENT: ENROLLMENTS
+// ═══════════════════════════════════════════════════════
+function renderEnrollments() {
+  const u = state.currentUser;
+  const enrolled = getEnrolledCourses(u.id);
+  const conflicts = getConflictsForStudent(u.id);
+
+  const el = document.getElementById('panel-enrollments');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">My Registrations</div>
+        <div class="section-sub">Manage your course enrollments</div>
+      </div>
+    </div>
+
+    ${conflicts.length ? `
+      <div class="card mb-20" style="border-color:rgba(255,71,87,0.4)">
+        <div class="card-header">
+          <div class="card-title" style="color:var(--red)">⚡ Scheduling Conflicts</div>
+        </div>
+        ${conflicts.map(cf => `
+          <div class="alert alert-error">
+            <div>
+              <div style="font-weight:600">${cf.c1.name} ↔ ${cf.c2.name}</div>
+              <div class="text-sm" style="margin-top:4px">${cf.c1.code} (${cf.c1.days.join(',')}) overlaps with ${cf.c2.code} (${cf.c2.days.join(',')})</div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-danger btn-xs" onclick="confirmDrop('${cf.c1.id}')">Drop ${cf.c1.code}</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmDrop('${cf.c2.id}')">Drop ${cf.c2.code}</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="alert alert-info mb-20">✓ No scheduling conflicts detected</div>`}
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Enrolled Courses (${enrolled.length})</div>
+        <div class="text-sm text-muted">${getTotalCredits(u.id)} / 18 credits max</div>
+      </div>
+      <div class="progress-bar mb-20">
+        <div class="progress-fill" style="width:${Math.min(100,(getTotalCredits(u.id)/18)*100)}%;background:var(--accent)"></div>
+      </div>
+      ${enrolled.length === 0 ?
+        `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No enrollments</div><div><a onclick="switchPanel('courses')" style="color:var(--accent);cursor:pointer">Browse courses →</a></div></div>` :
+        `<table class="data-table">
+          <thead><tr><th>Course</th><th>Department</th><th>Schedule</th><th>Credits</th><th>Enrolled</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${enrolled.map(c => {
+              const enr = DB.enrollments.find(e => e.studentId === u.id && e.courseId === c.id);
+              const hasConf = conflicts.some(cf => cf.c1.id === c.id || cf.c2.id === c.id);
+              const col = deptColor(c.dept);
+              return `<tr>
+                <td>
+                  <div class="font-syne">${c.name}</div>
+                  <div class="font-mono text-xs" style="color:${col}">${c.code}</div>
+                </td>
+                <td><span class="tag" style="background:${col}18;color:${col}">${c.dept}</span></td>
+                <td class="text-sm">${c.days.join(', ')}<br><span class="text-muted">${formatTime(c.time)} – ${formatTime(c.endTime)}</span></td>
+                <td><span class="font-syne" style="font-size:18px;color:var(--green)">${c.credits}</span></td>
+                <td class="text-xs text-muted">${enr?.enrolledAt || 'N/A'}</td>
+                <td>${hasConf ? '<span class="pill pill-red">Conflict</span>' : '<span class="pill pill-green">Active</span>'}</td>
+                <td><button class="btn btn-danger btn-xs" onclick="dropCourse('${c.id}')">Drop</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN: DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderAdminDashboard() {
+  const totalEnrollments = DB.enrollments.filter(e => e.status === 'active').length;
+  const totalConflicts = DB.users.filter(u => u.role === 'student').reduce((acc, u) => acc + getConflictsForStudent(u.id).length, 0);
+  const avgFill = DB.courses.reduce((acc, c) => acc + (getCourseEnrollCount(c.id) / c.capacity), 0) / DB.courses.length;
+  const fullCourses = DB.courses.filter(c => getCourseEnrollCount(c.id) >= c.capacity).length;
+
+  const el = document.getElementById('panel-admin-dashboard');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">Admin Dashboard</div>
+        <div class="section-sub">Overview of all courses and registrations</div>
+      </div>
+    </div>
+    <div class="grid-4 mb-24">
+      <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-value">${DB.courses.length}</div><div class="stat-label">Total Courses</div></div>
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${DB.users.filter(u=>u.role==='student').length}</div><div class="stat-label">Students</div></div>
+      <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value">${totalEnrollments}</div><div class="stat-label">Active Enrollments</div></div>
+      <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-value" style="color:var(--red)">${totalConflicts}</div><div class="stat-label">Conflicts</div></div>
+    </div>
+
+    <div class="grid-2 mb-20">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Course Enrollment Status</div>
+          <span class="text-sm text-muted">Avg fill: ${Math.round(avgFill*100)}%</span>
+        </div>
+        ${DB.courses.slice(0,8).map(c => {
+          const count = getCourseEnrollCount(c.id);
+          const pct = Math.round((count/c.capacity)*100);
+          const col = pct>=90?'var(--red)':pct>=70?'var(--yellow)':deptColor(c.dept);
+          return `<div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span class="text-sm font-syne">${c.name}</span>
+              <span class="text-xs text-muted">${count}/${c.capacity}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${pct}%;background:${col}"></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Activity</div></div>
+        ${DB.enrollments.slice(-10).reverse().map(e => {
+          const c = getCourse(e.courseId);
+          const u = getUser(e.studentId);
+          if (!c || !u) return '';
+          return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="width:32px;height:32px;border-radius:50%;background:${deptColor(c.dept)}22;display:flex;align-items:center;justify-content:center;font-size:14px">✓</div>
+            <div>
+              <div class="text-sm"><strong>${u.name}</strong> enrolled in <strong>${c.name}</strong></div>
+              <div class="text-xs text-muted">${e.enrolledAt}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Student Overview</div>
+        <button class="btn btn-ghost btn-sm" onclick="switchPanel('admin-registrations')">View All</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Major</th><th>Year</th><th>Courses</th><th>Credits</th><th>Conflicts</th></tr></thead>
+        <tbody>
+          ${DB.users.filter(u=>u.role==='student').map(u => {
+            const enrolled = getEnrolledCourses(u.id);
+            const credits = getTotalCredits(u.id);
+            const conflicts = getConflictsForStudent(u.id);
+            return `<tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="width:32px;height:32px;font-size:13px;background:${deptColor(u.major||'CS')}">${u.name[0]}</div>
+                  <div>
+                    <div class="font-syne">${u.name}</div>
+                    <div class="text-xs text-muted">${u.id}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="tag" style="background:${deptColor(u.major||'CS')}18;color:${deptColor(u.major||'CS')}">${u.major||'—'}</span></td>
+              <td class="text-muted">Year ${u.year}</td>
+              <td>${enrolled.length}</td>
+              <td><span class="font-syne" style="color:var(--green)">${credits}</span></td>
+              <td>${conflicts.length ? `<span class="pill pill-red">${conflicts.length} conflict${conflicts.length>1?'s':''}</span>` : '<span class="pill pill-green">None</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN: COURSES
+// ═══════════════════════════════════════════════════════
+function renderAdminCourses() {
+  const el = document.getElementById('panel-admin-courses');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">Manage Courses</div>
+        <div class="section-sub">${DB.courses.length} courses in catalog</div>
+      </div>
+      <button class="btn btn-primary" onclick="showAddCourseModal()">+ Add Course</button>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Course Name</th><th>Dept</th><th>Instructor</th><th>Schedule</th><th>Enrolled</th><th>Credits</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${DB.courses.map(c => {
+            const count = getCourseEnrollCount(c.id);
+            const pct = count/c.capacity;
+            const col = deptColor(c.dept);
+            return `<tr>
+              <td><span class="font-mono text-sm" style="color:${col}">${c.code}</span></td>
+              <td class="font-syne">${c.name}</td>
+              <td><span class="tag" style="background:${col}18;color:${col}">${c.dept}</span></td>
+              <td class="text-sm text-muted">${c.instructor}</td>
+              <td class="text-sm">${c.days.join(', ')} · ${formatTime(c.time)}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;min-width:100px">
+                  <div style="flex:1">
+                    <div class="text-xs text-muted">${count}/${c.capacity}</div>
+                    <div class="progress-bar" style="margin-top:4px">
+                      <div class="progress-fill" style="width:${pct*100}%;background:${pct>=1?'var(--red)':pct>=0.8?'var(--yellow)':col}"></div>
+                    </div>
+                  </div>
+                  ${pct>=1?'<span class="pill pill-red">Full</span>':''}
+                </div>
+              </td>
+              <td><span class="tag tag-credits">${c.credits}</span></td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-ghost btn-xs" onclick="showEditCourseModal('${c.id}')">Edit</button>
+                  <button class="btn btn-danger btn-xs" onclick="adminDeleteCourse('${c.id}')">Delete</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function showAddCourseModal() {
+  showModal(`
+    <div class="modal-title">Add New Course</div>
+    <div class="modal-sub">Fill in the details for the new course.</div>
+    ${courseForm()}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewCourse()">Add Course</button>
+    </div>
+  `);
+}
+
+function courseForm(c={}) {
+  const depts = ['CS','MATH','PHY','ENG','BIO','CHEM','ECO','HIS'];
+  const allDays = ['Mon','Tue','Wed','Thu','Fri'];
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-group"><label>Course Code</label><input id="f-code" value="${c.code||''}" placeholder="CS101"></div>
+      <div class="form-group"><label>Credits</label><input id="f-credits" type="number" value="${c.credits||3}" min="1" max="6"></div>
+      <div class="form-group col-span-2"><label>Course Name</label><input id="f-name" value="${c.name||''}" placeholder="Introduction to..."></div>
+      <div class="form-group"><label>Department</label>
+        <select id="f-dept">${depts.map(d=>`<option${c.dept===d?' selected':''}>${d}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Instructor</label><input id="f-instr" value="${c.instructor||''}"></div>
+      <div class="form-group"><label>Start Time</label><input id="f-time" type="time" value="${c.time||'09:00'}"></div>
+      <div class="form-group"><label>End Time</label><input id="f-endTime" type="time" value="${c.endTime||'10:30'}"></div>
+      <div class="form-group"><label>Room</label><input id="f-room" value="${c.room||''}"></div>
+      <div class="form-group"><label>Capacity</label><input id="f-cap" type="number" value="${c.capacity||30}" min="5" max="200"></div>
+    </div>
+    <div class="form-group">
+      <label>Days</label>
+      <div style="display:flex;gap:8px">${allDays.map(d=>
+        `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+          <input type="checkbox" id="f-day-${d}" ${c.days?.includes(d)?'checked':''}>${d}
+        </label>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Description</label><input id="f-desc" value="${c.desc||''}"></div>
+  `;
+}
+
+function getFormData() {
+  const days = ['Mon','Tue','Wed','Thu','Fri'].filter(d => document.getElementById(`f-day-${d}`)?.checked);
+  return {
+    code: document.getElementById('f-code').value.trim(),
+    name: document.getElementById('f-name').value.trim(),
+    dept: document.getElementById('f-dept').value,
+    credits: parseInt(document.getElementById('f-credits').value),
+    instructor: document.getElementById('f-instr').value.trim(),
+    time: document.getElementById('f-time').value,
+    endTime: document.getElementById('f-endTime').value,
+    room: document.getElementById('f-room').value.trim(),
+    capacity: parseInt(document.getElementById('f-cap').value),
+    days,
+    desc: document.getElementById('f-desc').value.trim(),
+  };
+}
+
+function saveNewCourse() {
+  const data = getFormData();
+  if (!data.code || !data.name || !data.instructor || !data.days.length) { toast('Please fill all required fields', 'error'); return; }
+  if (DB.courses.find(c => c.code === data.code)) { toast('Course code already exists', 'error'); return; }
+  data.id = data.code;
+  DB.courses.push(data);
+  closeModal();
+  toast(`${data.name} added!`, 'success');
+  renderAdminCourses();
+}
+
+function showEditCourseModal(courseId) {
+  const c = getCourse(courseId);
+  showModal(`
+    <div class="modal-title">Edit Course</div>
+    <div class="modal-sub">Editing: ${c.code} – ${c.name}</div>
+    ${courseForm(c)}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditCourse('${courseId}')">Save Changes</button>
+    </div>
+  `);
+}
+
+function saveEditCourse(courseId) {
+  const data = getFormData();
+  if (!data.code || !data.name || !data.days.length) { toast('Please fill all required fields', 'error'); return; }
+  const idx = DB.courses.findIndex(c => c.id === courseId);
+  if (idx === -1) return;
+  Object.assign(DB.courses[idx], data, { id: courseId });
+  closeModal();
+  toast('Course updated!', 'success');
+  renderAdminCourses();
+}
+
+function adminDeleteCourse(courseId) {
+  const c = getCourse(courseId);
+  const count = getCourseEnrollCount(courseId);
+  showModal(`
+    <div class="modal-title" style="color:var(--red)">Delete Course?</div>
+    <div class="modal-sub">This will permanently remove <strong>${c.name}</strong>.</div>
+    ${count ? `<div class="alert alert-error">${count} student${count>1?'s are':' is'} enrolled. They will be automatically dropped.</div>` : ''}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteCourse('${courseId}');closeModal()">Delete</button>
+    </div>
+  `);
+}
+
+function confirmDeleteCourse(courseId) {
+  const c = getCourse(courseId);
+  // Remove enrollments
+  const before = DB.enrollments.length;
+  DB.enrollments = DB.enrollments.filter(e => e.courseId !== courseId);
+  // Remove course
+  const idx = DB.courses.findIndex(x => x.id === courseId);
+  if (idx !== -1) DB.courses.splice(idx, 1);
+  toast(`${c.name} deleted (${before - DB.enrollments.length} enrollments removed)`, 'info');
+  renderAdminCourses();
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN: REGISTRATIONS
+// ═══════════════════════════════════════════════════════
+function renderAdminRegistrations() {
+  const el = document.getElementById('panel-admin-registrations');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Registrations</div>
+        <div class="section-sub">${DB.enrollments.filter(e=>e.status==='active').length} active enrollments</div>
+      </div>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Course</th><th>Department</th><th>Credits</th><th>Enrolled Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${DB.enrollments.filter(e=>e.status==='active').map(e => {
+            const c = getCourse(e.courseId);
+            const u = getUser(e.studentId);
+            if (!c || !u) return '';
+            const col = deptColor(c.dept);
+            return `<tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;background:${deptColor(u.major||'CS')}">${u.name[0]}</div>
+                  <div>
+                    <div class="font-syne text-sm">${u.name}</div>
+                    <div class="text-xs text-muted">${u.id}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="font-syne text-sm">${c.name}</div>
+                <div class="font-mono text-xs" style="color:${col}">${c.code}</div>
+              </td>
+              <td><span class="tag" style="background:${col}18;color:${col}">${c.dept}</span></td>
+              <td><span class="tag tag-credits">${c.credits}</span></td>
+              <td class="text-xs text-muted">${e.enrolledAt}</td>
+              <td><span class="pill pill-green">Active</span></td>
+              <td><button class="btn btn-danger btn-xs" onclick="adminDropEnrollment('${e.id}')">Drop</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function adminDropEnrollment(enrollId) {
+  const e = DB.enrollments.find(x => x.id === enrollId);
+  if (!e) return;
+  const c = getCourse(e.courseId);
+  const u = getUser(e.studentId);
+  showModal(`
+    <div class="modal-title">Drop Enrollment?</div>
+    <div class="modal-sub">Drop <strong>${u?.name}</strong> from <strong>${c?.name}</strong>?</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmAdminDrop('${enrollId}');closeModal()">Drop</button>
+    </div>
+  `);
+}
+
+function confirmAdminDrop(enrollId) {
+  const idx = DB.enrollments.findIndex(x => x.id === enrollId);
+  if (idx !== -1) DB.enrollments.splice(idx, 1);
+  toast('Enrollment removed', 'info');
+  renderAdminRegistrations();
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN: CONFLICTS
+// ═══════════════════════════════════════════════════════
+function renderAdminConflicts() {
+  const students = DB.users.filter(u => u.role === 'student');
+  const allConflicts = students.flatMap(u => getConflictsForStudent(u.id).map(cf => ({ ...cf, student: u })));
+  
+  // Course-level conflicts (two courses with same time slot in catalog)
+  const courseConflicts = [];
+  for (let i = 0; i < DB.courses.length; i++) {
+    for (let j = i+1; j < DB.courses.length; j++) {
+      if (hasConflict(DB.courses[i], DB.courses[j])) {
+        courseConflicts.push({ c1: DB.courses[i], c2: DB.courses[j] });
+      }
+    }
+  }
+
+  const el = document.getElementById('panel-admin-conflicts');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title">Conflict Management</div>
+        <div class="section-sub">Identify and resolve scheduling conflicts</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-20">
+      <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-value" style="color:var(--red)">${allConflicts.length}</div><div class="stat-label">Student Conflicts</div></div>
+      <div class="stat-card"><div class="stat-icon">🔀</div><div class="stat-value" style="color:var(--yellow)">${courseConflicts.length}</div><div class="stat-label">Course Time Overlaps</div></div>
+    </div>
+
+    <div class="card mb-20">
+      <div class="card-header">
+        <div class="card-title" style="color:var(--red)">⚡ Active Student Conflicts</div>
+      </div>
+      ${allConflicts.length === 0 ? `<div class="empty-state" style="padding:30px"><div class="empty-icon">✅</div><div class="empty-title">No conflicts!</div><div>All students have clean schedules</div></div>` :
+        `<table class="data-table">
+          <thead><tr><th>Student</th><th>Course 1</th><th>Course 2</th><th>Overlap</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${allConflicts.map(({c1,c2,student}) => {
+              const sharedDays = c1.days.filter(d => c2.days.includes(d));
+              return `<tr>
+                <td>
+                  <div class="font-syne text-sm">${student.name}</div>
+                  <div class="text-xs text-muted">${student.id}</div>
+                </td>
+                <td>
+                  <span class="font-mono text-xs" style="color:${deptColor(c1.dept)}">${c1.code}</span>
+                  <div class="text-xs text-muted">${c1.days.join(',')} ${formatTime(c1.time)}-${formatTime(c1.endTime)}</div>
+                </td>
+                <td>
+                  <span class="font-mono text-xs" style="color:${deptColor(c2.dept)}">${c2.code}</span>
+                  <div class="text-xs text-muted">${c2.days.join(',')} ${formatTime(c2.time)}-${formatTime(c2.endTime)}</div>
+                </td>
+                <td><span class="pill pill-red">${sharedDays.join(', ')}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-danger btn-xs" onclick="adminResolveConflict('${student.id}','${c1.id}','${c2.id}')">Resolve</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" style="color:var(--yellow)">⏱ Course Time Overlaps in Catalog</div>
+        <span class="text-sm text-muted">Courses scheduled at overlapping times</span>
+      </div>
+      ${courseConflicts.length === 0 ? `<div class="empty-state" style="padding:30px"><div>No catalog conflicts</div></div>` :
+        courseConflicts.slice(0,10).map(({c1,c2}) => `
+          <div class="alert alert-warning" style="margin-bottom:8px">
+            <div>
+              <strong>${c1.code} (${c1.days.join(',')}, ${formatTime(c1.time)}-${formatTime(c1.endTime)})</strong>
+              overlaps with
+              <strong>${c2.code} (${c2.days.join(',')}, ${formatTime(c2.time)}-${formatTime(c2.endTime)})</strong>
+              <div class="text-xs" style="margin-top:4px;opacity:0.8">Students cannot enroll in both without a conflict</div>
+            </div>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+
+function adminResolveConflict(studentId, c1Id, c2Id) {
+  const c1 = getCourse(c1Id);
+  const c2 = getCourse(c2Id);
+  const u = getUser(studentId);
+  showModal(`
+    <div class="modal-title">Resolve Conflict</div>
+    <div class="modal-sub">Drop one of these conflicting courses for ${u?.name}</div>
+    <div class="alert alert-error">These two courses have overlapping schedules and cannot both be in the student's timetable.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="card" style="padding:16px;border-color:${deptColor(c1.dept)}44">
+        <div class="font-mono text-sm" style="color:${deptColor(c1.dept)};margin-bottom:6px">${c1.code}</div>
+        <div class="font-syne" style="font-size:15px;margin-bottom:6px">${c1.name}</div>
+        <div class="text-xs text-muted">${c1.days.join(', ')} · ${formatTime(c1.time)}</div>
+        <button class="btn btn-danger btn-sm" style="margin-top:12px;width:100%" onclick="adminForceDropForStudent('${studentId}','${c1Id}');closeModal()">Drop This</button>
+      </div>
+      <div class="card" style="padding:16px;border-color:${deptColor(c2.dept)}44">
+        <div class="font-mono text-sm" style="color:${deptColor(c2.dept)};margin-bottom:6px">${c2.code}</div>
+        <div class="font-syne" style="font-size:15px;margin-bottom:6px">${c2.name}</div>
+        <div class="text-xs text-muted">${c2.days.join(', ')} · ${formatTime(c2.time)}</div>
+        <button class="btn btn-danger btn-sm" style="margin-top:12px;width:100%" onclick="adminForceDropForStudent('${studentId}','${c2Id}');closeModal()">Drop This</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
+function adminForceDropForStudent(studentId, courseId) {
+  const c = getCourse(courseId);
+  const u = getUser(studentId);
+  const idx = DB.enrollments.findIndex(e => e.studentId === studentId && e.courseId === courseId && e.status === 'active');
+  if (idx !== -1) DB.enrollments.splice(idx, 1);
+  toast(`Dropped ${c?.name} for ${u?.name}`, 'success');
+  renderAdminConflicts();
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+// CAPTCHA NUMBER GENERATOR
+let generatedCaptcha = "";
+
+function generateCaptcha() {
+
+  generatedCaptcha =
+    Math.floor(1000 + Math.random() * 9000).toString();
+
+  const el =
+    document.getElementById("captcha-display");
+
+  if (el) {
+    el.textContent = generatedCaptcha;
+  }
+
+}
+document.addEventListener('DOMContentLoaded', () => {
+  generateCaptcha();
+  document.getElementById('auth-password').addEventListener('keydown', e => { if (e.key==='Enter') login(); });
+});
+</script>
+</body>
+</html>
